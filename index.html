@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html>
+   
+<head>
+    <title>Click Game Ultimate 😈🔥</title>
+    <style>
+        body {
+            text-align: center;
+            font-family: Arial;
+            background: linear-gradient(to right, #4facfe, #00f2fe);
+            color: white;
+        }
+
+        .box {
+            background: white;
+            color: black;
+            padding: 30px;
+            border-radius: 15px;
+            display: inline-block;
+            position: relative;
+            width: 320px;
+            height: 320px;
+        }
+
+        button {
+            padding: 10px 20px;
+            margin: 10px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        #clickBtn {
+            background: red;
+            color: white;
+            position: absolute;
+            top: 130px;
+            left: 100px;
+            padding: 15px 25px;
+            font-size: 16px;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>🔥 Click Game Ultimate 🔥</h1>
+
+<h2>Mode:
+<select id="mode">
+    <option value="easy">Easy 😎</option>
+    <option value="hard">Hard 😈</option>
+    <option value="extreme">Extreme 💀</option>
+</select>
+</h2>
+
+<h2>Duration:
+<input type="range" id="durationSlider" min="10" max="300" value="10" step="5" oninput="updateTimeDisplay()">
+<span id="durationValue">10</span> sec
+</h2>
+
+<div class="box" id="gameBox">
+    <h3>Time: <span id="time">10</span></h3>
+    <h3>Score: <span id="score">0</span></h3>
+
+    <button id="clickBtn" onclick="clickGame()" disabled>CLICK</button>
+</div>
+
+<br>
+
+<button onclick="startGame()">Start</button>
+<button onclick="stopGame()">Stop ⏸</button>
+<button onclick="restartGame()">Restart</button>
+
+<!-- 🔊 Sound Effects -->
+<audio id="clickSound" src="click.wav"></audio>
+<audio id="gameOverSound" src="gameover.wav"></audio>
+
+<!-- 🎵 Background Music -->
+<audio id="bgMusic" loop></audio>
+
+<script>
+let score = 0;
+let time = 10;
+let timer = null;
+let moveInterval = null;
+let gameRunning = false;
+
+function updateTimeDisplay() {
+    let val = document.getElementById("durationSlider").value;
+    document.getElementById("durationValue").innerText = val;
+}
+
+// ⏱ Optional time format
+function formatTime(t) {
+    let m = Math.floor(t / 60);
+    let s = t % 60;
+    return m + ":" + (s < 10 ? "0" + s : s);
+}
+
+function startGame() {
+    if (gameRunning) return;
+
+    gameRunning = true;
+    score = 0;
+
+    let duration = document.getElementById("durationSlider").value;
+    time = parseInt(duration);
+
+    document.getElementById("score").innerText = score;
+    document.getElementById("time").innerText = formatTime(time);
+    document.getElementById("clickBtn").disabled = false;
+
+    let mode = document.getElementById("mode").value;
+
+    // 🎵 Set song
+    let bg = document.getElementById("bgMusic");
+    if (mode === "easy") bg.src = "easy.mp3";
+    if (mode === "hard") bg.src = "hard.mp3";
+    if (mode === "extreme") bg.src = "extreme.mp3";
+
+    bg.currentTime = 0;
+    bg.play().catch(() => {});
+
+    // 😈 Extreme movement
+    if (mode === "extreme") {
+        moveInterval = setInterval(moveButton, 600);
+    }
+
+    timer = setInterval(() => {
+        time--;
+        document.getElementById("time").innerText = formatTime(time);
+
+        if (time <= 0) {
+            endGame();
+        }
+    }, 1000);
+}
+function stopGame() {
+    if (!gameRunning) return;
+
+    clearInterval(timer);
+    clearInterval(moveInterval);
+    gameRunning = false;
+
+    document.getElementById("clickBtn").disabled = true;
+
+    // 🎵 music pause
+    let bg = document.getElementById("bgMusic");
+    bg.pause();
+
+    alert("⏸ Game Paused! Score: " + score);
+}
+function clickGame() {
+    if (!gameRunning) return;
+
+    score++;
+    document.getElementById("score").innerText = score;
+
+    // 🔊 click sound
+    let clickAudio = document.getElementById("clickSound");
+    clickAudio.currentTime = 0;
+    clickAudio.play().catch(() => {});
+
+    let mode = document.getElementById("mode").value;
+
+    if (mode === "hard") {
+        moveButton();
+    }
+}
+
+function moveButton() {
+    let btn = document.getElementById("clickBtn");
+    let box = document.getElementById("gameBox");
+
+    let padding = 20;
+
+    let maxX = box.clientWidth - btn.clientWidth - padding;
+    let maxY = box.clientHeight - btn.clientHeight - padding;
+
+    let x = Math.random() * maxX;
+    let y = Math.random() * maxY;
+
+    btn.style.left = x + "px";
+    btn.style.top = y + "px";
+}
+
+function endGame() {
+    clearInterval(timer);
+    clearInterval(moveInterval);
+    gameRunning = false;
+
+    document.getElementById("clickBtn").disabled = true;
+
+    // 🔊 game over sound
+    let overAudio = document.getElementById("gameOverSound");
+    overAudio.currentTime = 0;
+    overAudio.play().catch(() => {});
+
+    // 🎵 stop music
+    let bg = document.getElementById("bgMusic");
+    bg.pause();
+    bg.currentTime = 0;
+
+    alert("🔥 Game Over! Score: " + score);
+}
+
+function restartGame() {
+    clearInterval(timer);
+    clearInterval(moveInterval);
+    gameRunning = false;
+
+    let bg = document.getElementById("bgMusic");
+    bg.pause();
+    bg.currentTime = 0;
+
+    startGame();
+}
+</script>
+
+</body>
+</html>
